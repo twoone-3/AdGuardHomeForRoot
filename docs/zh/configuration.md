@@ -18,7 +18,7 @@
 
 在模块管理页中，你可以：
 
-- **图形化修改配置**：直接调整 `settings.conf` 中的参数（如 iptables 开关、IPv6 拦截、运行用户组等），无需手动编辑文件。
+- **图形化修改配置**：直接调整 `settings.conf` 中的参数（如 iptables 开关、IPv6 拦截、运行用户组、UID 放行、热点 DNS 等），无需手动编辑文件。
 - **状态快览**：实时查看核心运行状态、PID 以及版本号，并可一键进入 AdGuardHome 后台。
 - **服务控制**：支持一键“启动”、“停止”、“重启”核心服务。
 - **日志查看**：内置实时高亮的“核心日志”与“模块运行历史”查看器。
@@ -40,6 +40,8 @@
 | `adg_user` / `adg_group` | `root` / `net_raw` | 运行 AdGuardHome 的用户与用户组；iptables 规则会跳过该用户，避免 AdGuardHome 自身的查询被重定向 |
 | `ignore_dest_list` | 空 | 需要绕过 iptables 的**目的**地址列表（空格分隔），例如上游 DNS 服务器地址 |
 | `ignore_src_list` | 空 | 需要绕过 iptables 的**源**地址列表（空格分隔），例如代理应用 TUN 虚拟网卡的地址，详见 [常见问题](faq.md) |
+| `ignore_uid_list` | 空 | 需要绕过 DNS 劫持的 UID 或用户名列表（空格分隔）。可填数字 UID，也可填用户名（如 `dns_tether`）；会同时作用于 IPv4 重定向、IPv6 重定向与 IPv6 阻断规则，误填可能导致该进程的查询不经过过滤 |
+| `bypass_tether_dns` | `false` | 放行热点共享的 dnsmasq（UID `1052`）直连 IPv6 DNS。仅在 IPv6 规则中生效，IPv4 热点流量仍会被过滤；开启后热点客户端的 IPv6 查询不再经过过滤，详见 [热点共享](proxy.md#热点--usb--蓝牙网络共享) |
 | `timezone` | `Asia/Shanghai` | 传给 AdGuardHome 的时区配置 |
 
 > 文件末尾的 `AGH_DIR`、`BIN_DIR`、`SCRIPT_DIR`、`PID_FILE`、`MOD_PATH` 为内部路径定义，请勿修改。

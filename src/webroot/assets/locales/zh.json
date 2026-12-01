@@ -22,6 +22,10 @@
   "settings.redir_port": "DNS 重定向端口",
   "settings.user": "运行用户 (UID)",
   "settings.group": "运行用户组 (GID)",
+  "settings.ignore_uid_list": "跳过劫持的 UID",
+  "settings.ignore_uid_list_desc": "需要直连 DNS 的进程，支持 UID 或用户名，用空格分隔",
+  "settings.bypass_tether_dns": "放行热点 DNS（IPv6）",
+  "settings.bypass_tether_dns_desc": "让热点共享的 dnsmasq 直连 IPv6 DNS；开启后热点客户端的 IPv6 查询不再经过过滤",
 
   "logs.core": "核心日志",
   "logs.history": "运行历史",

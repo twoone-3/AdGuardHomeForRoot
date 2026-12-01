@@ -18,7 +18,7 @@ If you use **KernelSU**, **APatch**, or a **Magisk** build that supports WebUI, 
 
 In the module web UI you can:
 
-- **Edit settings graphically**: change parameters in `settings.conf` (iptables switch, IPv6 blocking, run-as user/group, etc.) without editing files by hand.
+- **Edit settings graphically**: change parameters in `settings.conf` (iptables switch, IPv6 blocking, run-as user/group, UID bypass, tether DNS, etc.) without editing files by hand.
 - **Status overview**: live core status, PID and version, plus a shortcut to the AdGuardHome panel.
 - **Service control**: start, stop and restart the core with one tap.
 - **Logs**: built-in highlighted viewers for the core log and the module run history.
@@ -40,6 +40,8 @@ The module configuration file is `/data/adb/agh/settings.conf`. You can edit it 
 | `adg_user` / `adg_group` | `root` / `net_raw` | User and group that AdGuardHome runs as; the iptables rules skip this user so AdGuardHome's own queries are not redirected |
 | `ignore_dest_list` | empty | **Destination** addresses to bypass (space separated), for example upstream DNS servers |
 | `ignore_src_list` | empty | **Source** addresses to bypass (space separated), for example a proxy app's TUN interface address, see [FAQ](faq.md) |
+| `ignore_uid_list` | empty | UIDs or usernames to bypass DNS hijacking (space separated), either numeric UIDs or names such as `dns_tether`. Applies to IPv4 redirect, IPv6 redirect and IPv6 blocking rules; a wrong entry makes that process bypass filtering |
+| `bypass_tether_dns` | `false` | Lets the tethering `dnsmasq` (UID `1052`) reach IPv6 DNS directly. Only affects IPv6 rules; IPv4 tether traffic stays filtered, and hotspot IPv6 queries are no longer filtered, see [Tethering](proxy.md#hotspot--usb--bluetooth-tethering) |
 | `timezone` | `Asia/Shanghai` | Timezone passed to AdGuardHome |
 
 > The `AGH_DIR`, `BIN_DIR`, `SCRIPT_DIR`, `PID_FILE` and `MOD_PATH` entries at the end of the file define internal paths; do not modify them.

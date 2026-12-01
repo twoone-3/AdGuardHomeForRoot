@@ -22,6 +22,18 @@
 
 Private DNS (DoT / DoH) uses ports 853 / 443 and never touches port 53, so the module's iptables redirect cannot take over those queries and ad blocking stops working. Turn it off in **Settings -> Network & Internet -> Advanced -> Private DNS** so system DNS goes back to port 53.
 
+### **Q: Devices on my hotspot (such as a car head unit) have no internet. What can I do?**
+
+**A:**
+
+The system hotspot proxies DNS through `dnsmasq` (UID `1052` / `dns_tether`), and its IPv6 upstream queries are rejected by the module's default IPv6 blocking rules. In the [module web UI](configuration.md#2-module-web-ui) -> basic settings you can:
+
+- enable **Allow Tethering DNS (IPv6)** (`bypass_tether_dns=true`) so dnsmasq can reach IPv6 DNS directly; hotspot IPv6 queries are no longer filtered;
+- or put `1052` in **Bypass UIDs** to bypass both IPv4 and IPv6 (hotspot clients are then fully unfiltered);
+- if the device does not need IPv6 DNS, keep the defaults; hotspot clients usually fall back to IPv4.
+
+See [Tethering](proxy.md#hotspot--usb--bluetooth-tethering) for details.
+
 ### **Q: I forgot the AdGuardHome panel password. What do I do?**
 
 **A:**

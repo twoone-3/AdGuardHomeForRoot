@@ -40,7 +40,9 @@
             block_ipv6_dns: $('conf-block_ipv6_dns'),
             redir_port: $('conf-redir_port'),
             adg_user: $('conf-adg_user'),
-            adg_group: $('conf-adg_group')
+            adg_group: $('conf-adg_group'),
+            ignore_uid_list: $('conf-ignore_uid_list'),
+            bypass_tether_dns: $('conf-bypass_tether_dns')
         }
     };
 
@@ -78,8 +80,11 @@
         if (!window._loaded) {
             const conf = {};
             parts[1].split('\n').forEach(l => {
-                const kv = l.split('=');
-                if (kv.length === 2) conf[kv[0].trim()] = kv[1].trim();
+                const i = l.indexOf('=');
+                if (i <= 0) return;
+                let v = l.slice(i + 1).trim();
+                if (/^".*"$/.test(v) || /^'.*'$/.test(v)) v = v.slice(1, -1);
+                conf[l.slice(0, i).trim()] = v;
             });
             for (let k in elements.fields) {
                 const el = elements.fields[k];
@@ -109,8 +114,16 @@
         let cmd = "";
         for (let k in elements.fields) {
             const el = elements.fields[k];
-            const v = el.type === 'checkbox' ? el.checked : el.value;
-            cmd += `sed -i "s/^${k}=.*/${k}=${v}/" ${settingsPath}; `;
+            let v = el.type === 'checkbox' ? el.checked : el.value;
+            // 去掉会破坏 sed 脚本的字符，避免配置写入失败
+            v = String(v).replace(/[|&'\\]/g, '');
+            if (k === 'ignore_uid_list') {
+                // 支持逗号/分号分隔；只保留 UID / 用户名与空格，并加引号以兼容 settings.conf 的 shell 语法
+                v = v.replace(/[,，;；]/g, ' ');
+                v = '"' + v.replace(/[^A-Za-z0-9_\-\s]/g, '').trim().replace(/\s+/g, ' ') + '"';
+            }
+            cmd += `sed -i 's|^${k}=.*|${k}=${v}|' ${settingsPath}; `;
+            cmd += `grep -q '^${k}=' ${settingsPath} || echo '${k}=${v}' >> ${settingsPath}; `;
         }
         await exec(cmd);
         showToast(t("toast.saved"));

@@ -124,6 +124,30 @@
                 <input type="text" class="input" id="conf-adg_group" placeholder="net_raw">
             </div>
 
+            <div class="field">
+                <label data-i18n="settings.ignore_uid_list">
+                    Bypass UIDs
+                </label>
+                <input type="text" class="input" id="conf-ignore_uid_list" placeholder="1052 dns_tether" spellcheck="false">
+                <div class="desc" data-i18n="settings.ignore_uid_list_desc">
+                    Processes that reach DNS directly, separated by spaces
+                </div>
+            </div>
+
+            <div class="setting-row flex-between">
+                <div>
+                    <div data-i18n="settings.bypass_tether_dns">
+                        Allow Tethering DNS
+                    </div>
+
+                    <div data-i18n="settings.bypass_tether_dns_desc" class="desc">
+                        Let the hotspot resolver reach DNS directly over IPv6
+                    </div>
+                </div>
+
+                <input type="checkbox" id="conf-bypass_tether_dns" class="checkbox">
+            </div>
+
             <button class="btn btn-primary btn-full" id="btn-save" data-i18n="button.save">
                 Save & Apply Configuration
             </button>

@@ -8,64 +8,48 @@
     <link rel="stylesheet" href="./assets/style.css">
 </head>
 
-<body class="stopped">
+<body class="checking">
 
     <div id="toast-container" class="toast-wrap"></div>
 
-    <div class="status-line" id="status-container">
-        <span class="dot"></span>
-
-        <span id="status-text" data-i18n="status.checking" class="status-text">
-            Checking...
-        </span>
-
-        <span id="pid-badge" class="hidden pid-badge">
-        </span>
-
-        <span class="spacer"></span>
-
-        <span id="agh-version" class="version-text">
-            v...
-        </span>
-
-        <select id="lang-switch" class="input lang-select-sm">
+    <div class="page-head">
+        <h2 id="page-title" class="page-title" data-i18n="tab.settings">Settings</h2>
+        <select id="lang-switch" class="lang-select">
             <option value="en">EN</option>
             <option value="zh">ZH</option>
             <option value="pt-BR">PT-BR</option>
         </select>
     </div>
 
-    <div class="btn-row">
-        <button class="btn btn-primary" id="btn-start" data-i18n="button.start">
-            Start Core
-        </button>
+    <section class="status-row" id="status-container">
+        <div class="status-info">
+            <span class="dot"></span>
+            <div class="status-copy">
+                <span id="status-text" data-i18n="status.checking" class="status-text">
+                    Checking...
+                </span>
+                <span id="pid-badge" class="hidden pid-badge"></span>
+            </div>
+        </div>
 
-        <button class="btn btn-danger" id="btn-stop" data-i18n="button.stop">
-            Stop Core
+        <button class="btn btn-secondary btn-compact" id="btn-toggle" data-i18n="status.checking" disabled>
+            Checking...
         </button>
-    </div>
+    </section>
 
-    <button class="btn btn-secondary btn-full" id="btn-link-panel" data-i18n="button.panel">
-        Open AdGuardHome Panel
+    <pre id="action-output" class="action-output hidden"></pre>
+
+    <button class="link-row" id="btn-link-panel" type="button">
+        <svg class="link-row-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-i18n="button.panel">Open AdGuardHome Panel</span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
     </button>
 
-    <div class="tab-btn-row">
-        <button class="tab-btn active" data-tab="settings" data-i18n="tab.settings">
-            Settings
-        </button>
-
-        <button class="tab-btn" data-tab="logs" data-i18n="tab.logs">
-            Logs
-        </button>
-
-        <button class="tab-btn" data-tab="tools" data-i18n="tab.tools">
-            Maintenance
-        </button>
-
-        <button class="tab-btn" data-tab="password" data-i18n="tab.password">
-            Password
-        </button>
-    </div>
 
     <div id="tab-settings" class="tab-content active">
 
@@ -177,28 +161,14 @@
             Waiting for logs...
         </div>
 
-    </div>
+        <div class="btn-row maint-row">
+            <button class="btn btn-secondary btn-sm" id="btn-debug" data-i18n="tools.generate_debug">
+                Generate Debug Log
+            </button>
 
-    <div id="tab-tools" class="tab-content">
-
-        <div class="card">
-
-            <h3 data-i18n="tools.title">
-                System Maintenance
-            </h3>
-
-            <div class="btn-row">
-
-                <button class="btn btn-secondary" id="btn-debug" data-i18n="tools.generate_debug">
-                    Generate Debug Log
-                </button>
-
-                <button class="btn btn-secondary" id="btn-open-debug" data-i18n="tools.open_debug">
-                    Open Debug Log
-                </button>
-
-            </div>
-
+            <button class="btn btn-secondary btn-sm" id="btn-open-debug" data-i18n="tools.open_debug">
+                Open Debug Log
+            </button>
         </div>
 
     </div>
@@ -206,10 +176,6 @@
     <div id="tab-password" class="tab-content">
 
         <div class="card">
-
-            <h3 data-i18n="password.title">
-                AdGuardHome Password
-            </h3>
 
             <div class="desc" data-i18n="password.desc">
                 Generate the bcrypt hash for the users[].password field of AdGuardHome.yaml.
@@ -280,7 +246,34 @@
 
     </div>
 
-    <script src="./assets/bcrypt.js"></script>
+    <nav class="bottom-nav">
+        <div class="bottom-nav-inner">
+            <button class="nav-item active" data-tab="settings" type="button">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 8h9M17 8h3M4 16h3M11 16h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="15" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="9" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <span data-i18n="tab.settings">Settings</span>
+            </button>
+
+            <button class="nav-item" data-tab="logs" type="button">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span data-i18n="tab.logs">Logs</span>
+            </button>
+
+            <button class="nav-item" data-tab="password" type="button">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="8" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M11.5 12H20M17 12v3M14 12v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span data-i18n="tab.password">Password</span>
+            </button>
+        </div>
+    </nav>
+
     <script src="./assets/i18n.js"></script>
     <script src="./assets/index.js"></script>
 

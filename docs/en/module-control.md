@@ -4,7 +4,7 @@
 
 ## Option 1: Module web UI (recommended)
 
-Open the [module web UI](configuration.md#2-module-web-ui) and tap "Start core" or "Stop core". In root managers that support the action button, tapping the module's action button toggles the state (start ↔ stop).
+Open the [module web UI](configuration.md#2-module-web-ui) and tap the "Start core / Stop core" toggle button; the command output appears below the button. In root managers that support the action button, tapping the module's action button toggles the state (start ↔ stop).
 
 ## Option 2: The disable file (shell / file manager)
 

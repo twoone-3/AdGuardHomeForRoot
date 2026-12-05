@@ -20,7 +20,7 @@ You can watch them live in the [module web UI](configuration.md#2-module-web-ui)
 
 For tricky problems, use the maintenance tools:
 
-- **Web UI**: under "Maintenance" tap "Generate debug log", then "Open log locally".
+- **Web UI**: in the "Logs" tab, tap "Generate debug log", then "Open log locally".
 - **Shell**: run `sh /data/adb/agh/scripts/debug.sh`; everything is collected into `/data/adb/agh/debug.log`.
 
 ## Status markers

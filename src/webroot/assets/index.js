@@ -15,11 +15,15 @@
 
     function exec(cmd) {
         return new Promise((resolve) => {
-            if (!It) { resolve({ e: -1, s: "" }); return; }
+            if (!It) { resolve({ e: -1, s: "", r: "" }); return; }
             const cb = "_mc" + rr++;
             window[cb] = (code, out, err) => {
                 delete window[cb];
-                resolve({ e: code || 0, s: (out || "").replace(/\r/g, "") });
+                resolve({
+                    e: code || 0,
+                    s: (out || "").replace(/\r/g, ""),
+                    r: (err || "").replace(/\r/g, "")
+                });
             };
             It.exec(cmd, "{}", cb);
         });
@@ -28,13 +32,19 @@
     const $ = id => document.getElementById(id);
     const t = (key) => window.i18n?.t(key) || key;
     let currentStatus = "checking";
+    let actionBusy = false;
+    let refreshBusy = false;
+    let bcryptLoading = null;
+    let currentTab = "settings";
     const elements = {
         statusText: $('status-text'),
         statusContainer: $('status-container'),
         pidBadge: $('pid-badge'),
-        version: $('agh-version'),
+        toggle: $('btn-toggle'),
+        actionOutput: $('action-output'),
         logContent: $('log-content'),
         linkPanel: $('btn-link-panel'),
+        pageTitle: $('page-title'),
         fields: {
             enable_iptables: $('conf-enable_iptables'),
             block_ipv6_dns: $('conf-block_ipv6_dns'),
@@ -54,60 +64,107 @@
         setTimeout(() => t.remove(), 3000);
     }
 
-    async function refresh() {
-        const marker = "::SPLIT::";
-        const cmd = `
-            [ -f ${pidFile} ] && cat ${pidFile} || echo ""; echo "${marker}";
-            cat ${settingsPath} 2>/dev/null; echo "${marker}";
-            grep -m1 "address:" ${yamlPath} | sed 's/.*address: *//'; echo "${marker}";
-            /data/adb/agh/bin/AdGuardHome --version | head -1 | sed 's/.*version //'
-        `;
-        const res = await exec(cmd);
-        const parts = res.s.split(marker).map(p => p.trim());
-
-        const pid = parts[0];
-        const isRunning = pid && /^\d+$/.test(pid);
-        document.body.className = isRunning ? 'running' : 'stopped';
-        currentStatus = isRunning ? "running" : "stopped";
-        elements.statusText.textContent = t(`status.${currentStatus}`);
-        if (isRunning) {
-            elements.pidBadge.textContent = "PID: " + pid;
-            elements.pidBadge.classList.remove('hidden');
-        } else {
-            elements.pidBadge.classList.add('hidden');
-        }
-
-        if (!window._loaded) {
-            const conf = {};
-            parts[1].split('\n').forEach(l => {
-                const i = l.indexOf('=');
-                if (i <= 0) return;
-                let v = l.slice(i + 1).trim();
-                if (/^".*"$/.test(v) || /^'.*'$/.test(v)) v = v.slice(1, -1);
-                conf[l.slice(0, i).trim()] = v;
-            });
-            for (let k in elements.fields) {
-                const el = elements.fields[k];
-                if (el.type === 'checkbox') el.checked = conf[k] === 'true';
-                else el.value = conf[k] || "";
-            }
-            window._loaded = true;
-        }
-
-        window._webAddr = parts[2] || "127.0.0.1:3000";
-        elements.version.textContent = (parts[3] || "...");
+    function setToggleState(isRunning) {
+        const b = elements.toggle;
+        b.classList.remove('btn-secondary');
+        b.classList.toggle('btn-primary', !isRunning);
+        b.classList.toggle('btn-danger', isRunning);
+        b.textContent = t(isRunning ? 'button.stop' : 'button.start');
+        b.disabled = actionBusy;
     }
 
-    $('btn-start').onclick = async () => {
-        showToast(t("toast.starting"));
-        await exec(`${scriptTool} start`);
-        refresh();
-    };
+    function showActionOutput(text) {
+        const box = elements.actionOutput;
+        box.classList.remove('hidden');
+        box.textContent = text;
+        box.scrollTop = box.scrollHeight;
+    }
 
-    $('btn-stop').onclick = async () => {
-        showToast(t("toast.stopping"));
-        await exec(`${scriptTool} stop`);
-        refresh();
+    async function refresh() {
+        if (refreshBusy || actionBusy) return;
+        refreshBusy = true;
+        try {
+            const marker = "::SPLIT::";
+            let parts;
+
+            if (!window._loaded) {
+                const cmd = `
+                    [ -f ${pidFile} ] && cat ${pidFile} || echo ""; echo "${marker}";
+                    cat ${settingsPath} 2>/dev/null; echo "${marker}";
+                    grep -m1 "address:" ${yamlPath} | sed 's/.*address: *//'
+                `;
+                parts = (await exec(cmd)).s.split(marker).map(p => p.trim());
+            } else {
+                // 配置和后台地址只在首次加载时读取，后续轮询只看 PID
+                const res = await exec(`[ -f ${pidFile} ] && cat ${pidFile} || echo ""`);
+                parts = [res.s.trim()];
+            }
+
+            const pid = parts[0];
+            const isRunning = pid && /^\d+$/.test(pid);
+            document.body.className = isRunning ? 'running' : 'stopped';
+            currentStatus = isRunning ? "running" : "stopped";
+            elements.statusText.textContent = t(`status.${currentStatus}`);
+            if (isRunning) {
+                elements.pidBadge.textContent = "PID: " + pid;
+                elements.pidBadge.classList.remove('hidden');
+            } else {
+                elements.pidBadge.classList.add('hidden');
+            }
+
+            if (!window._loaded) {
+                const conf = {};
+                parts[1].split('\n').forEach(l => {
+                    const i = l.indexOf('=');
+                    if (i <= 0) return;
+                    let v = l.slice(i + 1).trim();
+                    if (/^".*"$/.test(v) || /^'.*'$/.test(v)) v = v.slice(1, -1);
+                    conf[l.slice(0, i).trim()] = v;
+                });
+                for (let k in elements.fields) {
+                    const el = elements.fields[k];
+                    if (el.type === 'checkbox') el.checked = conf[k] === 'true';
+                    else el.value = conf[k] || "";
+                }
+                window._webAddr = parts[2] || "127.0.0.1:3000";
+                window._loaded = true;
+            }
+
+            setToggleState(isRunning);
+        } finally {
+            refreshBusy = false;
+        }
+    }
+
+    async function runAction(action) {
+        if (actionBusy) return;
+        actionBusy = true;
+
+        const label = t(action === 'start' ? 'button.starting' : 'button.stopping');
+        const header = `$ tool.sh ${action}`;
+        elements.toggle.disabled = true;
+        elements.toggle.textContent = label;
+        elements.statusText.textContent = label;
+        showActionOutput(header + "\n");
+
+        try {
+            const res = await exec(`${scriptTool} ${action}`);
+            let out = (res.s + res.r).trim();
+            if (!out) out = t('action.no_output');
+            if (res.e !== 0) {
+                out = `[${t('action.exit_code')} ${res.e}]\n` + out;
+                showToast(t('action.failed'));
+            }
+            showActionOutput(header + "\n" + out);
+        } finally {
+            actionBusy = false;
+            await refresh();
+            setToggleState(currentStatus === 'running');
+        }
+    }
+
+    elements.toggle.onclick = () => {
+        runAction(currentStatus === 'running' ? 'stop' : 'start');
     };
 
     $('btn-save').onclick = async () => {
@@ -136,13 +193,41 @@
         window.open(`http://${addr}`, '_blank');
     };
 
+    // bcrypt.js 只在“密码计算”页用到，首次进入该页时再按需加载
+    function ensureBcrypt() {
+        if (window.bcrypt) return Promise.resolve(true);
+        if (bcryptLoading) return bcryptLoading;
+
+        bcryptLoading = new Promise((resolve) => {
+            const s = document.createElement('script');
+            s.src = './assets/bcrypt.js';
+            s.onload = () => resolve(!!window.bcrypt);
+            s.onerror = () => {
+                bcryptLoading = null;
+                resolve(false);
+            };
+            document.head.appendChild(s);
+        });
+        return bcryptLoading;
+    }
+
     document.querySelectorAll('[data-tab]').forEach(b => {
         b.onclick = () => {
-            document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
-            b.classList.add('active');
-            $('tab-' + b.dataset.tab).classList.add('active');
-            if (b.dataset.tab === 'logs') loadLog();
-            if (b.dataset.tab === 'password') loadYamlUser();
+            const tab = b.dataset.tab;
+            currentTab = tab;
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll(`[data-tab="${tab}"]`).forEach(el => el.classList.add('active'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            $('tab-' + tab).classList.add('active');
+
+            elements.pageTitle.textContent = t('tab.' + tab);
+
+            if (tab === 'logs') loadLog();
+            if (tab === 'password') {
+                ensureBcrypt();
+                loadYamlUser();
+            }
         };
     });
 
@@ -285,7 +370,7 @@
 
     async function generatePwHash() {
         if (pwBusy) return;
-        if (!window.bcrypt) { showToast(t('toast.pw_no_lib')); return; }
+        if (!(await ensureBcrypt())) { showToast(t('toast.pw_no_lib')); return; }
 
         const plain = pwEl.plain.value;
         if (!plain) { showToast(t('toast.pw_empty')); return; }
@@ -396,8 +481,11 @@
     };
 
     document.addEventListener("languageChanged", () => {
+        elements.pageTitle.textContent = t('tab.' + currentTab);
+
         if (currentStatus === "running" || currentStatus === "stopped") {
             elements.statusText.textContent = t(`status.${currentStatus}`);
+            if (!actionBusy) setToggleState(currentStatus === "running");
         }
 
         if (elements.logContent.textContent === t("toast.no_logs")) {
@@ -406,8 +494,14 @@
     });
 
     if (It) {
-        refresh();
-        setInterval(refresh, 5000);
+        // 先让页面完成首帧渲染，再去跑 root 命令
+        setTimeout(refresh, 0);
+        setInterval(() => {
+            if (!document.hidden) refresh();
+        }, 5000);
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) refresh();
+        });
     } else {
         elements.statusText.textContent = t("toast.open_manager");
     }

@@ -64,6 +64,16 @@
         setTimeout(() => t.remove(), 3000);
     }
 
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (ch) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[ch]);
+    }
+
     function setToggleState(isRunning) {
         const b = elements.toggle;
         b.classList.remove('btn-secondary');
@@ -244,6 +254,8 @@
         // Apply simple highlighting
         const lines = res.s.split('\n').map(line => {
             if (!line.trim()) return "";
+            // Escape log text first; the highlight spans below are ours.
+            line = escapeHtml(line);
             // Highlight Timestamps
             line = line.replace(/^(\d{4}[-/]\d{2}[-/]\d{2}\s\d{2}:\d{2}:\d{2}(\.\d+)?)/, '<span style="color:#888">$1</span>');
             // Highlight Levels

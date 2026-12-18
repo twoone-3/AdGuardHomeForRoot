@@ -26,6 +26,26 @@ BIN_DIR="$AGH_DIR/bin"
 SCRIPT_DIR="$AGH_DIR/scripts"
 PID_FILE="$AGH_DIR/bin/agh.pid"
 
+# Reject an architecture-mismatched zip before touching the installed files.
+check_arch() {
+  local packed want
+  packed="$(unzip -p "$ZIPFILE" "arch" 2>/dev/null | tr -d '\r\n')"
+  [ -n "$packed" ] || return 0
+
+  case "$ARCH" in
+    arm64|aarch64) want=arm64 ;;
+    arm|armv7)     want=armv7 ;;
+    *)             return 0 ;;
+  esac
+
+  if [ "$packed" != "$want" ]; then
+    error "- ❌ Wrong architecture: this zip is $packed, device is $want. Install the $want package." \
+          "- ❌ 架构不匹配：压缩包是 $packed，设备是 $want。请安装 $want 包。"
+  fi
+}
+
+check_arch
+
 info "- 📦 Extracting module basic files..." "- 📦 解压模块基本文件..."
 unzip -o "$ZIPFILE" "action.sh" -d "$MODPATH" >/dev/null 2>&1 
 unzip -o "$ZIPFILE" "module.prop" -d "$MODPATH" >/dev/null 2>&1

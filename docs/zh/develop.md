@@ -23,7 +23,8 @@
 ├── cache/                # 打包缓存与输出（已被 .gitignore 忽略）
 ├── pack.ps1              # Windows 打包脚本
 ├── pack.sh               # Linux / macOS / CI 打包脚本
-├── version.json          # 版本与更新信息
+├── version.json          # arm64 版本与更新信息
+├── version-armv7.json    # armv7 版本与更新信息
 └── changelog.md          # 当前版本的更新说明（同时作为 Release 正文）
 ```
 
@@ -65,8 +66,9 @@ workflow 也可手动触发，此时只验证打包、不产出可下载文件�
 
 发版前请同步更新以下文件：
 
-- `version.json`：`versionCode` 递增，`version` 使用 `YYYYMMDD`
-- `src/module.prop`：`version` 与 `versionCode`
+- `version.json`：arm64 更新源，`versionCode` 递增，`version` 使用 `YYYYMMDD`
+- `version-armv7.json`：armv7 更新源，版本字段与 `version.json` 保持一致
+- `src/module.prop`：`version` 与 `versionCode`；`pack.sh` 打包 armv7 时会自动把 `updateJson` 指向 `version-armv7.json`
 - `changelog.md`：仅保留**当前版本**的变更，中英各一段
 
 ## 提交规范

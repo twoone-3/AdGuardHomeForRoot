@@ -141,7 +141,17 @@ for arch in $ARCHS; do
   # Same layout as pack.ps1 / .github/workflows/pack.yml:
   # copy src/* to zip root, then place binary at bin/AdGuardHome
   cp -a "$SRC_DIR/." "$staging/"
+
+  # Each architecture must fetch its own update metadata, otherwise armv7
+  # devices would download the arm64 zip.  arm64 keeps the default version.json.
+  if [ "$arch" = "armv7" ]; then
+    sed 's|^updateJson=.*$|updateJson=https://raw.githubusercontent.com/twoone-3/AdGuardHomeForRoot/main/version-armv7.json|' \
+      "$staging/module.prop" >"$staging/module.prop.tmp"
+    mv -f "$staging/module.prop.tmp" "$staging/module.prop"
+  fi
+
   mkdir -p "$staging/bin"
+  printf '%s\n' "$arch" >"$staging/arch"
   cp -f "$binary" "$staging/bin/AdGuardHome"
   chmod +x "$staging/bin/AdGuardHome"
 

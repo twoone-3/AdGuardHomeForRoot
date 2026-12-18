@@ -23,7 +23,8 @@ For developers. Regular users should start at the [documentation index](../index
 ├── cache/                # packaging cache and output (git-ignored)
 ├── pack.ps1              # Windows packaging script
 ├── pack.sh               # Linux / macOS / CI packaging script
-├── version.json          # version and update information
+├── version.json          # arm64 version and update information
+├── version-armv7.json    # armv7 version and update information
 └── changelog.md          # current release notes (also used as the Release body)
 ```
 
@@ -65,8 +66,9 @@ The workflow can also be run manually, in which case it only verifies packaging 
 
 Before releasing, update:
 
-- `version.json`: increment `versionCode`, set `version` to `YYYYMMDD`
-- `src/module.prop`: `version` and `versionCode`
+- `version.json`: arm64 update source; increment `versionCode`, set `version` to `YYYYMMDD`
+- `version-armv7.json`: armv7 update source; keep its version fields in sync with `version.json`
+- `src/module.prop`: `version` and `versionCode`; `pack.sh` points armv7 `updateJson` at `version-armv7.json` automatically
 - `changelog.md`: keep only the **current release** changes, one Chinese and one English entry
 
 ## Commit style

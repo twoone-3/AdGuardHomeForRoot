@@ -44,7 +44,7 @@
 
 IPv6 DNS 自动处理：检测到 `ip6tables` NAT `REDIRECT` 且 AdGuardHome 正在监听 `[::1]:<redir_port>` 时，IPv6 DNS 会像 IPv4 一样转发到 AdGuardHome；否则自动阻断 IPv6 DNS，让解析器回退到 IPv4。IPv6 转发可用时热点 dnsmasq（UID `1052`）也会进入 AdGuardHome 过滤；回退到阻断模式时自动放行 UID `1052` 的 IPv6 DNS，避免热点客户端无法解析。启动时若检测到 `AdGuardHome.yaml` 的 `dns.bind_hosts` 缺少 `::1`，会自动补上。
 
-> 文件末尾的 `AGH_DIR`、`BIN_DIR`、`SCRIPT_DIR`、`PID_FILE`、`MOD_PATH` 为内部路径定义，请勿修改。
+> 文件末尾的 `AGH_DIR`、`BIN_DIR`、`SCRIPT_DIR`、`MOD_PATH` 为内部路径定义，请勿修改。
 
 ## 4. 模块目录与配置文件
 

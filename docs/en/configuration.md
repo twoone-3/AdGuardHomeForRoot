@@ -44,7 +44,7 @@ The module configuration file is `/data/adb/agh/settings.conf`. You can edit it 
 
 IPv6 DNS is handled automatically: when `ip6tables` NAT `REDIRECT` is available and AdGuardHome is listening on `[::1]:<redir_port>`, IPv6 DNS is forwarded to AdGuardHome like IPv4; otherwise IPv6 DNS is blocked so resolvers fall back to IPv4. When IPv6 forwarding works, the tethering `dnsmasq` (UID `1052`) is also filtered by AdGuardHome; in block mode UID `1052` is automatically allowed direct IPv6 DNS so hotspot clients keep resolving. On startup, if `dns.bind_hosts` in `AdGuardHome.yaml` lacks `::1`, it is added automatically.
 
-> The `AGH_DIR`, `BIN_DIR`, `SCRIPT_DIR`, `PID_FILE` and `MOD_PATH` entries at the end of the file define internal paths; do not modify them.
+> The `AGH_DIR`, `BIN_DIR`, `SCRIPT_DIR` and `MOD_PATH` entries at the end of the file define internal paths; do not modify them.
 
 ## 4. Module Directories and Configuration Files
 

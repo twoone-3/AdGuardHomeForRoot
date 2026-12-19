@@ -24,7 +24,6 @@ info "- 🚀 Installing AdGuardHome for $ARCH" "- 🚀 开始安装 AdGuardHome 
 AGH_DIR="/data/adb/agh"
 BIN_DIR="$AGH_DIR/bin"
 SCRIPT_DIR="$AGH_DIR/scripts"
-PID_FILE="$AGH_DIR/bin/agh.pid"
 
 # Reject an architecture-mismatched zip before touching the installed files.
 check_arch() {
@@ -117,7 +116,6 @@ if [ -d "$AGH_DIR" ]; then
   for p in $(agh_pids); do
     kill -9 "$p" 2>/dev/null
   done
-  rm -f "$PID_FILE"
   info "- 🔄 Do you want to keep the old configuration? (If not, it will be automatically backed up)" "- 🔄 是否保留原来的配置文件？（若不保留则自动备份）"
   info "- 🔊 (Volume Up = Yes, Volume Down = No, 30s no input = Yes)" "- 🔊 （音量上键 = 是, 音量下键 = 否，30秒无操作 = 是）"
   START_TIME=$(date +%s)

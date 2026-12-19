@@ -15,7 +15,7 @@ move_to_system_cgroup() {
 
 move_to_system_cgroup
 
-# A PID alone proves nothing: PIDs are recycled, and a stale agh.pid can point
+# A PID alone proves nothing: PIDs are recycled and a stored PID can point
 # at any process on the device -- killing system_server reboots the phone.
 is_agh_pid() {
   local pid="$1" comm state_line
@@ -47,13 +47,6 @@ find_agh_pids() {
   for p in /proc/[0-9]*; do
     is_agh_pid "${p#/proc/}" && echo "${p#/proc/}"
   done
-}
-
-# Remove the PID file only while it still points at the instance this run started.
-clear_pid_file() {
-  if [ "$(cat "$PID_FILE" 2>/dev/null)" = "$adg_pid" ]; then
-    rm -f "$PID_FILE"
-  fi
 }
 
 # Wait up to $2 seconds for PID $1 to exec the AdGuardHome binary.
@@ -138,23 +131,13 @@ ensure_ipv6_bind() {
 start_adguardhome() {
   local existing_pid ready_rc
 
-  # check if AdGuardHome is already running
-  if [ -f "$PID_FILE" ] && is_agh_pid "$(cat "$PID_FILE" 2>/dev/null)"; then
-    log "AdGuardHome is already running" "AdGuardHome 已经在运行"
-    exit 0
-  fi
-
   # A soft reboot re-runs this without killing the daemon, so adopt it instead
   # of starting a second instance that would die on the busy port.
   existing_pid=$(find_agh_pid)
   if is_agh_pid "$existing_pid"; then
-    echo "$existing_pid" >"$PID_FILE"
     log "AdGuardHome is already running [PID: $existing_pid]" "AdGuardHome 已经在运行 [PID: $existing_pid]"
     exit 0
   fi
-
-  # Drop the stale PID; the new one is written only once the process is confirmed.
-  rm -f "$PID_FILE"
 
   ensure_ipv6_bind
 
@@ -180,7 +163,6 @@ start_adguardhome() {
     $SCRIPT_DIR/debug.sh
     exit 1
   fi
-  echo "$adg_pid" >"$PID_FILE"
 
   # check if iptables is enabled
   if [ "$enable_iptables" = true ]; then
@@ -190,8 +172,7 @@ start_adguardhome() {
     if [ "$ready_rc" -eq 0 ]; then
       log "DNS listener is up on port $redir_port" "DNS 监听已就绪，端口 $redir_port"
     elif [ "$ready_rc" -eq 1 ]; then
-      # Process is gone: clear the PID and drop leftover redirect rules.
-      clear_pid_file
+      # Process is gone: drop leftover redirect rules.
       $SCRIPT_DIR/iptables.sh disable
       log "😭 AdGuardHome exited during startup, check logs for details" "😭 AdGuardHome 启动过程中退出，请检查日志以获取详细信息"
       update_description "🔴 Error occurred" "🔴 启动过程出现错误"
@@ -224,7 +205,7 @@ stop_adguardhome() {
 
   $SCRIPT_DIR/iptables.sh disable
 
-  # Match by identity: the PID file may be stale and its number already reused.
+  # Match by process identity instead of trusting a stored PID.
   pids=$(find_agh_pids)
   if [ -n "$pids" ]; then
     pids=$(echo $pids)
@@ -245,7 +226,6 @@ stop_adguardhome() {
     log "🔴 AdGuardHome is not running" "🔴 AdGuardHome 未在运行"
   fi
 
-  rm -f "$PID_FILE"
   update_description "🔴 Stopped" "🔴 已停止"
 }
 
@@ -257,6 +237,10 @@ toggle_adguardhome() {
   fi
 }
 
+show_adguardhome_pid() {
+  find_agh_pid
+}
+
 case "$1" in
 start)
   start_adguardhome
@@ -266,6 +250,9 @@ stop)
   ;;
 toggle)
   toggle_adguardhome
+  ;;
+status)
+  show_adguardhome_pid
   ;;
 *)
   echo "Usage: $0 {start|stop|toggle}"

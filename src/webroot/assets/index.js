@@ -7,7 +7,6 @@
     const scriptTool = ii + "/scripts/tool.sh";
     const scriptDebug = ii + "/scripts/debug.sh";
     const debugLogPath = ii + "/debug.log";
-    const pidFile = ii + "/bin/agh.pid";
     const yamlPath = ii + "/bin/AdGuardHome.yaml";
 
     if (typeof ksu < "u" && typeof ksu.exec == "function") { It = ksu; }
@@ -97,14 +96,14 @@
 
             if (!window._loaded) {
                 const cmd = `
-                    [ -f ${pidFile} ] && cat ${pidFile} || echo ""; echo "${marker}";
+                    ${scriptTool} status 2>/dev/null || true; echo "${marker}";
                     cat ${settingsPath} 2>/dev/null; echo "${marker}";
                     grep -m1 "address:" ${yamlPath} | sed 's/.*address: *//'
                 `;
                 parts = (await exec(cmd)).s.split(marker).map(p => p.trim());
             } else {
-                // 配置和后台地址只在首次加载时读取，后续轮询只看 PID
-                const res = await exec(`[ -f ${pidFile} ] && cat ${pidFile} || echo ""`);
+                // 配置和后台地址只在首次加载时读取，后续轮询只看运行状态
+                const res = await exec(`${scriptTool} status 2>/dev/null || true`);
                 parts = [res.s.trim()];
             }
 

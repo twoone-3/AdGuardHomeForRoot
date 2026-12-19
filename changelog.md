@@ -10,3 +10,5 @@
 - Use `build/` for packaging output and keep only `pack.sh` (remove `pack.ps1`)
 - 默认 DoH 上游改为阿里/腾讯域名地址
 - Use Alibaba/Tencent DoH domain upstreams by default
+- 移除 PID 文件依赖，WebUI 状态改为直接扫描 `/proc`，兼容缺少旧配置项的 `settings.conf`
+- Remove the PID file dependency; WebUI status scans `/proc` directly and works with `settings.conf` missing old keys

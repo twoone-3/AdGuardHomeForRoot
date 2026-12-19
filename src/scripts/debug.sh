@@ -57,10 +57,6 @@ LOG="$AGH_DIR/debug.log"
   cat "$AGH_DIR/settings.conf" 2>/dev/null
   echo
 
-  echo "== AGH PID File =="
-  cat "$AGH_DIR/bin/agh.pid" 2>/dev/null
-  echo
-
   echo "== Running Processes (AdGuardHome) =="
   ps -A | grep AdGuardHome
   echo

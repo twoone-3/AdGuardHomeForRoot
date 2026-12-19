@@ -8,3 +8,5 @@
 - Remove the `block_ipv6_dns` and `bypass_tether_dns` settings and their web UI toggles
 - 打包目录改为 `build/`，仅保留 `pack.sh`，移除 `pack.ps1`
 - Use `build/` for packaging output and keep only `pack.sh` (remove `pack.ps1`)
+- 默认 DoH 上游改为阿里/腾讯域名地址
+- Use Alibaba/Tencent DoH domain upstreams by default

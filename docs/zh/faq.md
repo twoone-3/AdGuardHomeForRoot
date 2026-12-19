@@ -26,11 +26,11 @@
 
 **A:**
 
-系统热点由 `dnsmasq`（UID `1052` / `dns_tether`）代理 DNS，它的 IPv6 上游查询会被模块默认的 IPv6 拦截规则拒绝。可以在[模块管理页](configuration.md#2-模块管理页-web-ui) -> 基本设置中：
+模块会自动处理热点 DNS 的 IPv6 路径：
 
-- 勾选 **放行热点 DNS（IPv6）**（`bypass_tether_dns=true`），让 dnsmasq 直连 IPv6 DNS，热点客户端的 IPv6 查询将不再经过过滤；
-- 或在 **跳过劫持的 UID** 中填入 `1052`，IPv4 / IPv6 全部放行（热点客户端完全不过滤）；
-- 若设备不需要 IPv6 DNS，也可以保持默认配置，热点客户端通常会自动回退到 IPv4。
+- 系统支持 IPv6 NAT 且 AdGuardHome 监听 `[::1]:<redir_port>` 时，热点 `dnsmasq`（UID `1052` / `dns_tether`）的 IPv6 上游查询会转发到 AdGuardHome 并正常过滤；
+- 不支持 IPv6 NAT 时自动阻断 IPv6 DNS，同时自动放行 `dnsmasq` 的 IPv6 DNS，避免热点客户端无法解析；
+- 如果仍有异常，可在[模块管理页](configuration.md#2-模块管理页-web-ui) -> 基本设置的 **跳过劫持的 UID** 中填入 `1052`，让热点 IPv4 / IPv6 查询全部直连（不再过滤）。
 
 详细说明见[热点共享](proxy.md#热点--usb--蓝牙网络共享)。
 

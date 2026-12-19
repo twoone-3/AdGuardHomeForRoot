@@ -35,12 +35,10 @@ dns:
 
 ## Hotspot / USB / Bluetooth tethering
 
-Hotspot clients use the phone as their DNS server by default: the system `dnsmasq` runs as `dns_tether` (UID `1052`) and forwards queries upstream. The module's iptables rules redirect those upstream queries too, so tether traffic is filtered by AdGuardHome by default.
+Hotspot clients use the phone as their DNS server by default: the system `dnsmasq` runs as `dns_tether` (UID `1052`) and forwards queries upstream. The module's iptables / ip6tables rules also intercept those upstream queries, so tether traffic is filtered by AdGuardHome by default.
 
-Known issue: with `block_ipv6_dns=true` (the default), the IPv6 upstream queries from `dnsmasq` are rejected, which can look like "connected to the hotspot but no internet" on some devices (car head units in particular). Switching to `block_ipv6_dns=false` redirects IPv6 to `::1:5591`, but AdGuardHome currently only listens on `127.0.0.1`, so that fails as well.
+IPv6 is handled automatically:
 
-Workarounds (module web UI -> basic settings):
-
-- **Allow Tethering DNS (IPv6)**: `bypass_tether_dns=true` in `settings.conf` lets `dnsmasq` reach IPv6 DNS directly. Hotspot IPv6 queries are no longer filtered; IPv4 is still filtered.
-- **Bypass UIDs**: put `1052` in `ignore_uid_list` to bypass both IPv4 and IPv6 (hotspot clients are then fully unfiltered).
-- If the device does not need IPv6 DNS, keep the default `block_ipv6_dns=true`; hotspot clients usually fall back to IPv4.
+- when the system supports IPv6 NAT and AdGuardHome listens on `[::1]:<redir_port>`, IPv6 DNS is redirected to AdGuardHome like IPv4, so hotspot IPv6 queries are filtered too;
+- otherwise IPv6 DNS is blocked while the hotspot `dnsmasq` (UID `1052`) IPv6 DNS is automatically allowed, avoiding "connected to the hotspot but no internet";
+- if hotspot resolution still fails, put `1052` in **Bypass UIDs** in the module web UI -> basic settings to bypass filtering for both IPv4 and IPv6 (hotspot clients are then unfiltered).

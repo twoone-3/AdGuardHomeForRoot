@@ -26,11 +26,11 @@ Private DNS (DoT / DoH) uses ports 853 / 443 and never touches port 53, so the m
 
 **A:**
 
-The system hotspot proxies DNS through `dnsmasq` (UID `1052` / `dns_tether`), and its IPv6 upstream queries are rejected by the module's default IPv6 blocking rules. In the [module web UI](configuration.md#2-module-web-ui) -> basic settings you can:
+The module handles the IPv6 path for hotspot DNS automatically:
 
-- enable **Allow Tethering DNS (IPv6)** (`bypass_tether_dns=true`) so dnsmasq can reach IPv6 DNS directly; hotspot IPv6 queries are no longer filtered;
-- or put `1052` in **Bypass UIDs** to bypass both IPv4 and IPv6 (hotspot clients are then fully unfiltered);
-- if the device does not need IPv6 DNS, keep the defaults; hotspot clients usually fall back to IPv4.
+- when IPv6 NAT is available and AdGuardHome is listening on `[::1]:<redir_port>`, IPv6 upstream queries from the hotspot `dnsmasq` (UID `1052` / `dns_tether`) are forwarded to AdGuardHome and filtered normally;
+- when IPv6 NAT is unavailable, IPv6 DNS is blocked while the `dnsmasq` IPv6 DNS is automatically allowed, so hotspot clients can still resolve;
+- if problems remain, put `1052` in **Bypass UIDs** in the [module web UI](configuration.md#2-module-web-ui) -> basic settings to let all hotspot IPv4/IPv6 DNS bypass filtering.
 
 See [Tethering](proxy.md#hotspot--usb--bluetooth-tethering) for details.
 

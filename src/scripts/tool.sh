@@ -95,6 +95,46 @@ wait_for_dns_ready() {
   return 2
 }
 
+# Older installations keep an AdGuardHome.yaml that only lists 127.0.0.1.
+# Add the IPv6 loopback so automatic IPv6 DNS redirection has a listener.
+ensure_ipv6_bind() {
+  local yaml="$BIN_DIR/AdGuardHome.yaml" tmp="$BIN_DIR/AdGuardHome.yaml.tmp"
+  [ -f "$yaml" ] || return 0
+
+  if ! awk '
+    in_bind {
+      if ($0 ~ /^[ \t]*-/) {
+        if ($0 ~ /^[ \t]*-[ \t]*"?::1"?[ \t]*$/) found_v6 = 1
+        print
+        next
+      }
+      if (!found_v6) print "    - \"::1\""
+      in_bind = 0
+    }
+    /^[^ \t]/ { in_dns = ($0 ~ /^dns:[ \t]*$/) }
+    in_dns && /^[ \t]+bind_hosts:[ \t]*$/ {
+      print
+      in_dns = 0
+      in_bind = 1
+      found_v6 = 0
+      next
+    }
+    { print }
+    END { if (in_bind && !found_v6) print "    - \"::1\"" }
+  ' "$yaml" >"$tmp"; then
+    rm -f "$tmp"
+    return 0
+  fi
+
+  if cmp -s "$yaml" "$tmp"; then
+    rm -f "$tmp"
+    return 0
+  fi
+  cat "$tmp" >"$yaml"
+  rm -f "$tmp"
+  log "Added IPv6 loopback ::1 to dns.bind_hosts" "已向 dns.bind_hosts 添加 IPv6 回环 ::1"
+}
+
 start_adguardhome() {
   local existing_pid ready_rc
 
@@ -115,6 +155,8 @@ start_adguardhome() {
 
   # Drop the stale PID; the new one is written only once the process is confirmed.
   rm -f "$PID_FILE"
+
+  ensure_ipv6_bind
 
   # to fix https://github.com/AdguardTeam/AdGuardHome/issues/7002
   export SSL_CERT_DIR="/system/etc/security/cacerts/"

@@ -20,8 +20,7 @@
 │   ├── module.prop       # 模块信息
 │   └── META-INF/         # 安装器
 ├── docs/                 # 用户文档（index.md 为索引，zh/ 与 en/ 分别为中英文）
-├── cache/                # 打包缓存与输出（已被 .gitignore 忽略）
-├── pack.ps1              # Windows 打包脚本
+├── build/                # 打包缓存与输出（已被 .gitignore 忽略）
 ├── pack.sh               # Linux / macOS / CI 打包脚本
 ├── version.json          # arm64 版本与更新信息
 ├── version-armv7.json    # armv7 版本与更新信息
@@ -30,15 +29,9 @@
 
 ## 本地打包
 
-`pack.ps1`（Windows）与 `pack.sh`（Linux / macOS / CI）逻辑一致：下载并缓存最新版 AdGuardHome，与 `src/` 一起打包成模块 ZIP，CI 打包同样复用 `pack.sh`。
+`pack.sh` 用于 Linux / macOS / CI：下载并缓存最新版 AdGuardHome，与 `src/` 一起打包成模块 ZIP。
 
-Windows（需要已安装 7-Zip，脚本会调用 `C:\Program Files\7-Zip\7z.exe`）：
-
-```powershell
-.\pack.ps1
-```
-
-Linux / macOS（需要 `curl` 或 `wget`、`tar`，以及 `zip`、`7z`/`7za`、`python3` 三者之一）：
+需要 `curl` 或 `wget`、`tar`，以及 `zip`、`7z`/`7za`、`python3` 三者之一：
 
 ```shell
 ./pack.sh          # 打包 arm64 + armv7
@@ -48,11 +41,11 @@ Linux / macOS（需要 `curl` 或 `wget`、`tar`，以及 `zip`、`7z`/`7za`、`
 
 运行脚本后会自动完成：
 
-1. 创建 `cache` 目录（如果尚未存在）。
-2. 下载并缓存最新版本的 AdGuardHome（仅在 `cache` 目录中未找到缓存时执行下载）。
-3. 将 AdGuardHome 与 `src/` 的内容打包成 ZIP（输出至 `cache/AdGuardHomeForRoot_<arch>.zip`）。
+1. 创建 `build` 目录（如果尚未存在）。
+2. 下载并缓存最新版本的 AdGuardHome（仅在 `build` 目录中未找到缓存时执行下载）。
+3. 将 AdGuardHome 与 `src/` 的内容打包成 ZIP（输出至 `build/AdGuardHomeForRoot_<arch>.zip`）。
 
-产物 ZIP 的结构与 `src/` 一致，AdGuardHome 二进制位于 `bin/AdGuardHome`。脚本具有缓存机制：如果 `cache` 目录中已存在 AdGuardHome 的缓存版本，则不会重复下载，从而节省时间和带宽。
+产物 ZIP 的结构与 `src/` 一致，AdGuardHome 二进制位于 `bin/AdGuardHome`。脚本具有缓存机制：如果 `build` 目录中已存在 AdGuardHome 的缓存版本，则不会重复下载，从而节省时间和带宽。
 
 ## CI 与发版
 
@@ -60,7 +53,7 @@ Linux / macOS（需要 `curl` 或 `wget`、`tar`，以及 `zip`、`7z`/`7za`、`
 
 1. 校验 tag 必须为 8 位日期（`YYYYMMDD`）
 2. 调用 `pack.sh all` 打包两个架构
-3. 创建 GitHub Release，正文取自 `changelog.md`，附件为 `cache/` 下的两个 ZIP
+3. 创建 GitHub Release，正文取自 `changelog.md`，附件为 `build/` 下的两个 ZIP
 
 workflow 也可手动触发，此时只验证打包、不产出可下载文件。Actions 页面不上传构建产物，可安装的模块包只从 Releases 获取，本地自测请用 `pack.sh`。
 

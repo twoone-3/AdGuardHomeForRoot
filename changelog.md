@@ -1,12 +1,10 @@
 # Changelog
 
-- 恢复纯 shell 控制逻辑（`aghctl` 管理流程回退），继续保留标准 AdGuardHome 模块
-- Restore the pure shell runtime control flow (revert the `aghctl` management path) while keeping the standard AdGuardHome module
-- WebUI 语言包拆分为独立文件，并支持 `pt-PT` 自动识别
-- Split WebUI locales into per-language files and add automatic `pt-PT` detection
-- 日志高亮前先转义 HTML，避免日志内容注入页面
-- Escape log lines before highlighting to prevent log content from injecting HTML
-- 增加 armv7 专用更新源与安装时架构校验
-- Add the armv7-specific update feed and reject mismatched architectures during installation
-- 更新 AWAvenue 广告规则
-- Update the AWAvenue ad filtering rule list
+- 自动检测 IPv6 NAT：支持时将 IPv6 DNS 与热点 IPv6 查询转发到 AdGuardHome，不支持时阻断 IPv6 DNS 并自动放行热点 dnsmasq（UID 1052）
+- Auto-detect IPv6 NAT: forward IPv6 DNS and hotspot IPv6 queries to AdGuardHome when supported; otherwise block IPv6 DNS and automatically allow the tethering dnsmasq (UID 1052)
+- AdGuardHome 默认监听 `[::1]:5591`，启动时为旧配置自动补充 `::1`
+- Listen on `[::1]:5591` by default and add `::1` to older configurations on startup
+- 移除 `block_ipv6_dns` 与 `bypass_tether_dns` 配置项及对应 WebUI 开关
+- Remove the `block_ipv6_dns` and `bypass_tether_dns` settings and their web UI toggles
+- 打包目录改为 `build/`，仅保留 `pack.sh`，移除 `pack.ps1`
+- Use `build/` for packaging output and keep only `pack.sh` (remove `pack.ps1`)

@@ -74,20 +74,6 @@
                 <input type="checkbox" id="conf-enable_iptables" class="checkbox">
             </div>
 
-            <div class="setting-row flex-between">
-                <div>
-                    <div data-i18n="settings.block_ipv6">
-                        Block IPv6 DNS
-                    </div>
-
-                    <div data-i18n="settings.block_ipv6_desc" class="desc">
-                        Prevent DNS bypass via IPv6
-                    </div>
-                </div>
-
-                <input type="checkbox" id="conf-block_ipv6_dns" class="checkbox">
-            </div>
-
             <div class="field">
                 <label data-i18n="settings.redir_port">
                     DNS Redirect Port
@@ -117,20 +103,6 @@
                 <div class="desc" data-i18n="settings.ignore_uid_list_desc">
                     Processes that reach DNS directly, separated by spaces
                 </div>
-            </div>
-
-            <div class="setting-row flex-between">
-                <div>
-                    <div data-i18n="settings.bypass_tether_dns">
-                        Allow Tethering DNS
-                    </div>
-
-                    <div data-i18n="settings.bypass_tether_dns_desc" class="desc">
-                        Let the hotspot resolver reach DNS directly over IPv6
-                    </div>
-                </div>
-
-                <input type="checkbox" id="conf-bypass_tether_dns" class="checkbox">
             </div>
 
             <button class="btn btn-primary btn-full" id="btn-save" data-i18n="button.save">

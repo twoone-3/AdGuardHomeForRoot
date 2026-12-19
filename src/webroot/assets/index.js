@@ -47,12 +47,10 @@
         pageTitle: $('page-title'),
         fields: {
             enable_iptables: $('conf-enable_iptables'),
-            block_ipv6_dns: $('conf-block_ipv6_dns'),
             redir_port: $('conf-redir_port'),
             adg_user: $('conf-adg_user'),
             adg_group: $('conf-adg_group'),
-            ignore_uid_list: $('conf-ignore_uid_list'),
-            bypass_tether_dns: $('conf-bypass_tether_dns')
+            ignore_uid_list: $('conf-ignore_uid_list')
         }
     };
 

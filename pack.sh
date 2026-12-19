@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# pack.sh - bash version of pack.ps1
+# pack.sh - build and pack the AdGuardHomeForRoot module
 #
 # Download AdGuardHome binaries (linux arm64 / armv7), extract them
 # and pack Magisk/KernelSU modules:
-#   cache/AdGuardHomeForRoot_arm64.zip
-#   cache/AdGuardHomeForRoot_armv7.zip
+#   build/AdGuardHomeForRoot_arm64.zip
+#   build/AdGuardHomeForRoot_armv7.zip
 #
 # Usage:
 #   ./pack.sh [arm64|armv7|all]   # default: all
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-CACHE_DIR="$SCRIPT_DIR/cache"
+BUILD_DIR="$SCRIPT_DIR/build"
 SRC_DIR="$SCRIPT_DIR/src"
 
 ARCHS_REQUESTED="${1:-all}"
@@ -92,25 +92,25 @@ EOF
   esac
 }
 
-mkdir -p "$CACHE_DIR"
+mkdir -p "$BUILD_DIR"
 
 echo "Downloading AdGuardHome..."
 for arch in $ARCHS; do
   url="$(get_url "$arch")"
-  tgz="$CACHE_DIR/AdGuardHome_linux_${arch}.tar.gz"
+  tgz="$BUILD_DIR/AdGuardHome_linux_${arch}.tar.gz"
   if [ ! -f "$tgz" ]; then
     echo "Downloading $url..."
     download_file "$url" "$tgz"
     echo "Download completed successfully."
   else
-    echo "File already exists in cache, skipping download: $tgz"
+    echo "File already exists in build, skipping download: $tgz"
   fi
 done
 
 echo "Extracting AdGuardHome..."
 for arch in $ARCHS; do
-  tgz="$CACHE_DIR/AdGuardHome_linux_${arch}.tar.gz"
-  extract_dir="$CACHE_DIR/$arch"
+  tgz="$BUILD_DIR/AdGuardHome_linux_${arch}.tar.gz"
+  extract_dir="$BUILD_DIR/$arch"
   binary="$extract_dir/AdGuardHome/AdGuardHome"
   if [ ! -f "$binary" ]; then
     mkdir -p "$extract_dir"
@@ -124,8 +124,8 @@ done
 
 echo "Packing AdGuardHome (using $ZIP_TOOL)..."
 for arch in $ARCHS; do
-  binary="$CACHE_DIR/$arch/AdGuardHome/AdGuardHome"
-  output="$CACHE_DIR/AdGuardHomeForRoot_${arch}.zip"
+  binary="$BUILD_DIR/$arch/AdGuardHome/AdGuardHome"
+  output="$BUILD_DIR/AdGuardHomeForRoot_${arch}.zip"
 
   if [ ! -f "$binary" ]; then
     echo "Binary not found: $binary" >&2
@@ -138,7 +138,7 @@ for arch in $ARCHS; do
   # 双引号让 $staging 在设置 trap 时立即展开，避免 EXIT 时变量已变
   trap "rm -rf $staging" EXIT
 
-  # Same layout as pack.ps1 / .github/workflows/pack.yml:
+  # Same layout as .github/workflows/pack.yml:
   # copy src/* to zip root, then place binary at bin/AdGuardHome
   cp -a "$SRC_DIR/." "$staging/"
 

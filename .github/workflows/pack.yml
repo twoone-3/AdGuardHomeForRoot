@@ -13,13 +13,16 @@ jobs:
   release:
     name: Build and release
     runs-on: ubuntu-latest
+    concurrency:
+      group: publish-release-${{ github.ref }}
+      cancel-in-progress: false
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate tag format
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.ref_type == 'tag'
         shell: bash
         run: |
           set -euo pipefail
@@ -33,10 +36,11 @@ jobs:
         run: bash pack.sh all
 
       - name: Create release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          body_path: changelog.md
-          files: build/AdGuardHomeForRoot_*.zip
+          body_path: ${{ github.workspace }}/changelog.md
+          files: |
+            build/AdGuardHomeForRoot_arm64.zip
+            build/AdGuardHomeForRoot_armv7.zip
+          fail_on_unmatched_files: true

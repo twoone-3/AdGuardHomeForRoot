@@ -1,17 +1,13 @@
 ## 更新内容
 
-- 自动检测 IPv6 NAT：支持时将 IPv6 DNS 与热点 IPv6 查询转发到 AdGuardHome，不支持时阻断 IPv6 DNS 并自动放行热点 dnsmasq（UID 1052）
-- AdGuardHome 默认监听 `[::1]:5591`，启动时为旧配置自动补充 `::1`
-- 移除 `block_ipv6_dns` 与 `bypass_tether_dns` 配置项及对应 WebUI 开关
-- 打包目录改为 `build/`，仅保留 `pack.sh`，移除 `pack.ps1`
-- 默认 DoH 上游改为阿里/腾讯域名地址
-- 移除 PID 文件依赖，WebUI 状态改为直接扫描 `/proc`，兼容缺少旧配置项的 `settings.conf`
+- 更新内置 AdGuardHome 至 v1.0.3
+- 使用专用数字 GID `65000` 替代共享的 `net_raw` 组，用于识别 AdGuardHome 自身的 iptables 流量；升级保留旧配置时自动迁移
+- 重新启用重定向或 IPv6 阻断时重建已有 iptables 链，清理过期的 owner/绕过规则
+- 模块升级前自动清理旧版 iptables 规则并停止残留的 AdGuardHome 进程
 
 ## What's Changed
 
-- Auto-detect IPv6 NAT: forward IPv6 DNS and hotspot IPv6 queries to AdGuardHome when supported; otherwise block IPv6 DNS and automatically allow the tethering dnsmasq (UID 1052)
-- Listen on `[::1]:5591` by default and add `::1` to older configurations on startup
-- Remove the `block_ipv6_dns` and `bypass_tether_dns` settings and their web UI toggles
-- Use `build/` for packaging output and keep only `pack.sh` (remove `pack.ps1`)
-- Use Alibaba/Tencent DoH domain upstreams by default
-- Remove the PID file dependency; WebUI status scans `/proc` directly and works with `settings.conf` missing old keys
+- Update bundled AdGuardHome to v1.0.3
+- Replace the shared `net_raw` group with a dedicated numeric GID (`65000`) for identifying AdGuardHome's own iptables traffic; migrate the old setting automatically when keeping configuration on upgrade
+- Rebuild existing iptables chains when re-enabling redirection or IPv6 blocking so stale owner/bypass rules are cleared
+- Clear old iptables rules and stop leftover AdGuardHome processes before module upgrade

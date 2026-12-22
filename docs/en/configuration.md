@@ -36,7 +36,7 @@ The module configuration file is `/data/adb/agh/settings.conf`. You can edit it 
 | `enable_iptables` | `true` | Enable the built-in iptables rules (redirect DNS queries sent to port `53` on this device to AdGuardHome). When `false`, only AdGuardHome runs and you must point the system or proxy DNS to `127.0.0.1:5591` yourself |
 | `redir_port` | `5591` | DNS redirect port; must match `dns.port` in `AdGuardHome.yaml` |
 | `startup_timeout` | `120` | Maximum seconds to wait for the DNS listener before applying iptables; on timeout iptables is skipped so the device keeps working, see [Troubleshooting](troubleshooting.md#status-shows-iptables-skipped-listener-timeout) |
-| `adg_user` / `adg_group` | `root` / `net_raw` | User and group that AdGuardHome runs as; the iptables rules skip this user so AdGuardHome's own queries are not redirected |
+| `adg_user` / `adg_group` | `root` / `65000` | User and group that AdGuardHome runs as; the default dedicated numeric GID `65000` marks AdGuardHome's own sockets for iptables owner matching instead of borrowing the system `net_raw` group. Custom GIDs must avoid Android system/app ranges |
 | `ignore_dest_list` | empty | **Destination** addresses to bypass (space separated), for example upstream DNS servers |
 | `ignore_src_list` | empty | **Source** addresses to bypass (space separated), for example a proxy app's TUN interface address, see [FAQ](faq.md) |
 | `ignore_uid_list` | empty | UIDs or usernames to bypass DNS hijacking (space separated), either numeric UIDs or names such as `dns_tether`. Applies to IPv4 redirect, IPv6 redirect and IPv6 blocking rules; a wrong entry makes that process bypass filtering |

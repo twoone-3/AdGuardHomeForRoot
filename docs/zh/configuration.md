@@ -36,7 +36,7 @@
 | `enable_iptables` | `true` | 是否启用内置 iptables 规则（把发往本机 `53` 端口的 DNS 查询重定向到 AdGuardHome）。设为 `false` 时模块只运行 AdGuardHome，需要自行将系统或代理的 DNS 指向 `127.0.0.1:5591` |
 | `redir_port` | `5591` | DNS 重定向端口，须与 `AdGuardHome.yaml` 中的 `dns.port` 一致 |
 | `startup_timeout` | `120` | 应用 iptables 前等待 DNS 监听就绪的最长秒数；超时会跳过 iptables 以保证设备正常联网，详见 [故障排查](troubleshooting.md#状态显示-iptables-已跳过监听超时) |
-| `adg_user` / `adg_group` | `root` / `net_raw` | 运行 AdGuardHome 的用户与用户组；iptables 规则会跳过该用户，避免 AdGuardHome 自身的查询被重定向 |
+| `adg_user` / `adg_group` | `root` / `65000` | 运行 AdGuardHome 的用户与用户组；默认使用专用数字 GID `65000` 作为 AdGuardHome 自身流量的 iptables owner 标记，避免借用系统 `net_raw` 组。自定义 GID 时需避开系统/应用已分配范围 |
 | `ignore_dest_list` | 空 | 需要绕过 iptables 的**目的**地址列表（空格分隔），例如上游 DNS 服务器地址 |
 | `ignore_src_list` | 空 | 需要绕过 iptables 的**源**地址列表（空格分隔），例如代理应用 TUN 虚拟网卡的地址，详见 [常见问题](faq.md) |
 | `ignore_uid_list` | 空 | 需要绕过 DNS 劫持的 UID 或用户名列表（空格分隔）。可填数字 UID，也可填用户名（如 `dns_tether`）；会同时作用于 IPv4 重定向、IPv6 重定向与 IPv6 阻断规则，误填可能导致该进程的查询不经过过滤 |
